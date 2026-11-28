@@ -4,7 +4,7 @@ LD := ld
 
 SRC_DIR := src
 BUILD_DIR := build
-TARGET := $(BUILD_DIR)/main
+TARGET := $(BUILD_DIR)/quadfuck
 
 SRC := $(SRC_DIR)/main.asm
 OBJ := $(BUILD_DIR)/main.o

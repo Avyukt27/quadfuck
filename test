@@ -14,7 +14,7 @@ declare -A tests=(
 
 echo "Starting tests"
 
-INTERPRETER="build/main"
+INTERPRETER="build/quadfuck"
 TEMP_IN=$(mktemp)
 TEMP_OUT=$(mktemp)
 

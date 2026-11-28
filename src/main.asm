@@ -79,7 +79,7 @@ _start:
 
   ; exit on error
   cmp rax, 0
-  jl open_failed
+  jl open_err
 
   ; move file descriptor to r15
   mov r15, rax
@@ -98,7 +98,7 @@ read_byte:
 
   ; exit on error
   test rax, rax
-  jl read_failed
+  jl read_err
   ; exit on EOF
   jz exit
 
@@ -106,6 +106,9 @@ read_byte:
   jmp [jump_table + rbx * 8] ; jump to corresponding routine
 
 exit:
+  test r13, r13
+  jnz interpreter_err 
+
   ; close file fd
   mov rax, SYS_CLOSE
   mov rdi, r15
@@ -116,7 +119,7 @@ exit:
   xor rdi, rdi
   syscall
 
-open_failed:
+open_err:
   neg rax ; turn negative error into a positive exit code
   mov r8, rax ; store exit code in r8
 
@@ -132,7 +135,7 @@ open_failed:
   mov rdi, r8
   syscall
 
-read_failed:
+read_err:
   neg rax ; turn negative error into a positive exit code
   mov r8, rax ; store exit code in r8
 
