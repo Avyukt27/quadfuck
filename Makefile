@@ -1,6 +1,14 @@
 ASM := nasm
-ASM_FLAGS := -f elf64 -I src/ -F dwarf -g
+BASE_ASM_FLAGS := -f elf64 -I src/
+DEBUG_ASM_FLAGS := $(BASE_ASM_FLAGS) -F dwarf -g
+RELEASE_ASM_FLAGS := $(BASE_ASM_FLAGS)
+
 LD := ld
+DEBUG_LD_FLAGS :=
+RELEASE_LD_FLAGS := -s --build-id=none
+
+ASM_FLAGS := $(DEBUG_ASM_FLAGS)
+LD_FLAGS := $(DEBUG_LD_FLAGS)
 
 SRC_DIR := src
 BUILD_DIR := build
@@ -11,6 +19,10 @@ SRC := $(wildcard $(SRC_DIR)/*.asm)
 OBJ := $(patsubst $(SRC_DIR)/%.asm, $(BUILD_DIR)/%.o, $(SRC))
 
 all: clean build
+
+release: ASM_FLAGS := $(RELEASE_ASM_FLAGS)
+release: LD_FLAGS := $(RELEASE_LD_FLAGS)
+release: clean build
 
 build: $(TARGET) $(CHECKSUM)
 
@@ -31,4 +43,4 @@ verify: $(CHECKSUM)
 clean:
 	rm -rf $(BUILD_DIR)
 
-.PHONY: all build clean verify
+.PHONY: all release build clean verify

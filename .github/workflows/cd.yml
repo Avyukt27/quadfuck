@@ -18,11 +18,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y nasm
       - name: Build binary
-        run: make build
+        run: |
+          make release
+          make verify
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0
-          files: build/main
+          files: |
+            build/quadfuck
+            build/quadfuck.sha256
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
