@@ -9,6 +9,10 @@ compiler = "nasm"
 compile_flags_txt = [
     "-f",
     "elf64",
+    "-I",
+    "src/",
+    "-o",
+    "./build/main.o"
 ]
 diagnostics = true
 default_diagnostics = false

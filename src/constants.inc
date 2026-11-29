@@ -1,0 +1,17 @@
+SYS_READ equ 0
+SYS_WRITE equ 1
+SYS_OPEN equ 2
+SYS_CLOSE equ 3
+SYS_LSEEK equ 8
+SYS_EXIT equ 60
+
+FD_STDIN equ 0
+FD_STDOUT equ 1
+FD_STDERR equ 2
+
+O_RDONLY equ 0
+
+SEEK_START equ 0
+SEEK_CUR equ 1
+
+DATA_SIZE equ 65536 ; 2^16 cells in tape
