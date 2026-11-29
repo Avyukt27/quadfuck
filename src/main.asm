@@ -28,7 +28,7 @@ section .rodata
     %endrep
 
 section .bss
-  buf resb 1
+  stat_buf resb STAT_SIZE
 
 section .text
   global _start, read_byte, exit
@@ -48,43 +48,67 @@ _start:
   mov rax, SYS_OPEN
   mov rsi, O_RDONLY
   syscall
-
   ; exit on error
   cmp rax, 0
   jl open_err
-
   ; move file descriptor to r15
   mov r15, rax
+
+  ; get file size using fstat
+  mov rax, SYS_FSTAT
+  mov rdi, r15
+  lea rsi, [stat_buf]
+  syscall
+  ; exit on error
+  cmp rax, 0
+  jl read_err
+
+  mov r14, [stat_buf + ST_SIZE_OFF] ; size of program file
+  test r14, r14
+  jz empty_file ; file is empty
+
+  ; move file contents into memory
+  mov rax, SYS_MMAP
+  xor rdi, rdi ; let kernel choose addr
+  mov rsi, r14
+  mov rdx, PROT_READ
+  mov r10, MAP_PRIVATE
+  mov r8, r15
+  xor r9, r9
+  syscall
+  ; exit on error
+  cmp rax, -4095
+  ja read_err
+
+  mov rdi, r15 ; rdi has file fd
+  mov r15, rax ; start of file addr
+  add r14, r15 ; eof addr
+
+  ; close file fd
+  mov rax, SYS_CLOSE
+  syscall
 
   xor r12, r12 ; data pointer
   xor r13, r13 ; current loop depth
 
   ; read 1 byte (char) of file
 read_byte:
-  ; r15 has the file descriptor
-  mov rax, SYS_READ
-  mov rdi, r15
-  lea rsi, [buf]
-  mov rdx, 1
-  syscall
+  cmp r15, r14
+  jge exit
 
-  ; exit on error
-  test rax, rax
-  jl read_err
-  ; exit on EOF
-  jz exit
-
-  movzx rbx, byte [buf] ; read byte form buf into rbx
+  movzx rbx, byte [r15] ; read byte from r15 into rbx
+  inc r15
   jmp [jump_table + rbx * 8] ; jump to corresponding routine
 
-exit:
-  test r13, r13
-  jnz interpreter_err
-
+empty_file:
   ; close file fd
   mov rax, SYS_CLOSE
   mov rdi, r15
   syscall
+
+exit:
+  test r13, r13
+  jnz interpreter_err
 
   ; exit with code 0
   mov rax, SYS_EXIT

@@ -2,7 +2,8 @@ SYS_READ equ 0
 SYS_WRITE equ 1
 SYS_OPEN equ 2
 SYS_CLOSE equ 3
-SYS_LSEEK equ 8
+SYS_FSTAT equ 5
+SYS_MMAP equ 9
 SYS_EXIT equ 60
 
 FD_STDIN equ 0
@@ -11,7 +12,10 @@ FD_STDERR equ 2
 
 O_RDONLY equ 0
 
-SEEK_START equ 0
-SEEK_CUR equ 1
+PROT_READ equ 1
+MAP_PRIVATE equ 2
 
 DATA_SIZE equ 65536 ; 2^16 cells in tape
+
+STAT_SIZE equ 144
+ST_SIZE_OFF equ 48
