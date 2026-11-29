@@ -2,10 +2,11 @@
 
 ## A brainfuck interpreter for Linux written in pure x86_64 assembly
 
-### Installation
+### Building from source
 - Clone the repo.
 - Run `make`.
-- An executable will be created at `./build/quadfuck`
+- An executable will be created at `build/quadfuck` and its checksum `build/quadfuck.sha256`
+- Run `make verify` to verify integrity of the executable
 
 ### Running
 - The interpreter requests one positional argument for the filename to run.
